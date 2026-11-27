@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en-GB">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Menu price calculator for UK cafés (with VAT) | Free tool</title>
+        <meta
+            name="description"
+            content="Work out a menu price from your ingredient cost and target food cost, with UK VAT for eat-in and takeaway. Free, no sign-up."
+        />
+        <link rel="canonical" href="https://cafeqr.github.io/menu-price-calculator/" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "Menu price calculator for UK cafés",
+                "url": "https://cafeqr.github.io/menu-price-calculator/",
+                "applicationCategory": "BusinessApplication",
+                "operatingSystem": "Any",
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "GBP" },
+                "creator": { "@type": "Organization", "name": "Café QR", "url": "https://cafeqr.app" }
+            }
+        </script>
+        <style>
+            :root { --ink: #1e293b; --muted: #64748b; --line: #e2e8f0; --brand: #cbf04d; }
+            * { box-sizing: border-box; }
+            body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #f8fafc; }
+            header { background: var(--ink); color: #fff; padding: 28px 20px; }
+            header .wrap, main, footer { max-width: 760px; margin: 0 auto; }
+            h1 { margin: 0 0 6px; font-size: 28px; line-height: 1.2; }
+            header p { margin: 0; color: #cbd5e1; }
+            main { padding: 24px 20px; }
+            .card { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+            label { display: block; font-weight: 600; margin: 14px 0 4px; }
+            label:first-child { margin-top: 0; }
+            .hint { font-weight: 400; color: var(--muted); font-size: 14px; }
+            input, select { width: 100%; padding: 10px 12px; font: inherit; border: 1px solid #cbd5e1; border-radius: 8px; }
+            input:focus-visible, select:focus-visible { outline: 2px solid var(--brand); box-shadow: 0 0 0 4px var(--ink); }
+            .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+            @media (max-width: 560px) { .row { grid-template-columns: 1fr; } }
+            .result { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+            .big { background: var(--brand); border-radius: 10px; padding: 14px; }
+            .big span { display: block; font-size: 14px; }
+            .big strong { font-size: 30px; }
+            .small { border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+            .small span { display: block; font-size: 14px; color: var(--muted); }
+            .small strong { font-size: 20px; }
+            h2 { font-size: 20px; margin: 0 0 8px; }
+            .cta { background: var(--ink); color: #fff; }
+            .cta a { display: inline-block; margin-top: 8px; background: var(--brand); color: var(--ink); padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+            footer { padding: 0 20px 30px; font-size: 14px; color: var(--muted); }
+            a { color: inherit; }
+        </style>
+    </head>
+    <body>
+        <header>
+            <div class="wrap">
+                <h1>Menu price calculator for UK cafés</h1>
+                <p>From ingredient cost to menu price, with VAT for eat-in and takeaway.</p>
+            </div>
+        </header>
+        <main>
+            <form class="card" id="calc" onsubmit="return false">
+                <label for="cost">Ingredient cost per portion (£) <span class="hint">what the dish costs you to make</span></label>
+                <input id="cost" type="number" min="0" step="0.01" value="1.20" inputmode="decimal" />
+                <div class="row">
+                    <div>
+                        <label for="target">Target food cost (%) <span class="hint">most cafés aim for 25 to 35%</span></label>
+                        <input id="target" type="number" min="5" max="90" step="1" value="30" />
+                    </div>
+                    <div>
+                        <label for="round">Round the price up to</label>
+                        <select id="round">
+                            <option value="0.05">the nearest 5p</option>
+                            <option value="0.10" selected>the nearest 10p</option>
+                            <option value="0.50">the nearest 50p</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="row">
+                    <div>
+                        <label for="vat">Are you VAT registered?</label>
+                        <select id="vat">
+                            <option value="yes" selected>Yes</option>
+                            <option value="no">No</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="kind">What is it?</label>
+                        <select id="kind">
+                            <option value="hot">Hot food or a hot drink</option>
+                            <option value="cold">Cold food (sandwich, cake)</option>
+                            <option value="cold-drink">Cold soft drink</option>
+                        </select>
+                    </div>
+                </div>
+            </form>
+
+            <section class="card" aria-live="polite">
+                <div class="result">
+                    <div class="big"><span>Eat-in menu price</span><strong id="eatin">£0.00</strong></div>
+                    <div class="big"><span>Takeaway menu price</span><strong id="takeaway">£0.00</strong></div>
+                    <div class="small"><span>Price before VAT</span><strong id="net">£0.00</strong></div>
+                    <div class="small"><span>Gross profit per portion (eat-in)</span><strong id="gp">£0.00</strong></div>
+                </div>
+                <p class="hint" id="note"></p>
+            </section>
+
+            <section class="card">
+                <h2>How it works</h2>
+                <p>
+                    Price before VAT = ingredient cost ÷ target food cost. At 30%, a dish that costs £1.20 to make
+                    sells for £4.00 before VAT. If you are VAT registered, add 20% to get the price on the menu.
+                </p>
+                <p>
+                    Eat-in food and drink is standard rated at 20%. For takeaway, hot food, hot drinks and cold soft
+                    drinks are 20%, while most cold food such as sandwiches and cakes is zero rated. That is why a
+                    cold takeaway can show a lower price. Check HMRC's
+                    <a href="https://www.gov.uk/guidance/catering-takeaway-food-and-vat-notice-7091">VAT Notice 709/1</a>
+                    for your own items. This tool is a guide, not tax advice.
+                </p>
+            </section>
+
+            <section class="card cta">
+                <h2>Change prices on every screen at once</h2>
+                <p>
+                    Café QR is a till, QR table ordering and kitchen screen system for UK cafés, pubs and
+                    restaurants. Change a price once and it updates on the till, the QR menu and online ordering.
+                </p>
+                <a href="https://cafeqr.app/?utm_source=github_pages&amp;utm_medium=tool&amp;utm_campaign=menu_price_calculator">Try Café QR free for a month</a>
+            </section>
+        </main>
+        <footer>
+            Made by <a href="https://cafeqr.app">Café QR</a>, Liverpool. Open source on
+            <a href="https://github.com/cafeqr/menu-price-calculator">GitHub</a>.
+        </footer>
+        <script src="calc.js"></script>
+    </body>
+</html>
